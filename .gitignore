@@ -1,0 +1,12 @@
+# Virtual environment
+venv/
+
+# Local vector database (rebuilt with: python app\ingest.py)
+chroma_db/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Secrets
+.env
