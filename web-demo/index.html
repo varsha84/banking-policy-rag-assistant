@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nordhavn Bank Policy Assistant</title>
+<style>
+  :root {
+    --navy: #0b2545;
+    --navy-2: #13315c;
+    --blue: #1d5fa8;
+    --blue-soft: #e8f0fa;
+    --bg: #f3f5f8;
+    --card: #ffffff;
+    --line: #dde3ea;
+    --text: #1c2733;
+    --muted: #5b6b7b;
+    --red: #b3342b;
+    --red-soft: #fdecea;
+    --amber-soft: #fff6e0;
+    --amber-line: #ecd48a;
+    --green: #1f7a5a;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+
+  /* ---------- Header ---------- */
+  header { background: linear-gradient(135deg, var(--navy), var(--navy-2)); color: #fff; padding: 22px 16px 26px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 42px; height: 42px; border-radius: 10px; background: rgba(255, 255, 255, 0.12); display: flex; align-items: center; justify-content: center; }
+  h1 { font-size: 1.3rem; margin: 0; font-weight: 650; }
+  .tagline { margin: 2px 0 0; font-size: 0.92rem; color: #ffffff; opacity: 0.92; }
+  .pills { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .pill { font-size: 0.8rem; font-weight: 500; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.35); color: #ffffff; }
+
+  main { max-width: 860px; margin: -14px auto 0; padding: 0 16px 40px; }
+
+  /* ---------- Notice ---------- */
+  .notice { background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; line-height: 1.45; margin-bottom: 16px; }
+
+  /* ---------- Ask box ---------- */
+  .ask-card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; box-shadow: 0 4px 14px rgba(11, 37, 69, 0.06); }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; padding: 12px 14px; font-size: 1rem; border: 1px solid #c4cdd8; border-radius: 10px; }
+  input:focus { outline: 2px solid var(--blue); outline-offset: 1px; border-color: var(--blue); }
+  .send { padding: 0 22px; font-size: 1rem; border: 0; border-radius: 10px; background: var(--blue); color: #fff; cursor: pointer; font-weight: 600; }
+  .send:hover { background: var(--navy-2); }
+  .send:disabled { background: #9db3cc; cursor: wait; }
+
+  .group-title { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 16px 0 6px; }
+  .chips button { margin: 0 6px 6px 0; padding: 6px 12px; border: 1px solid #c4cdd8; background: #fff; border-radius: 999px; cursor: pointer; font-size: 0.84rem; color: var(--text); }
+  .chips button:hover { background: var(--blue-soft); border-color: var(--blue); }
+
+  /* ---------- Thread ---------- */
+  #thread { margin-top: 20px; }
+  .question { display: flex; justify-content: flex-end; margin: 18px 0 8px; }
+  .question div { background: var(--navy); color: #fff; padding: 10px 14px; border-radius: 14px 14px 2px 14px; max-width: 85%; font-size: 0.95rem; }
+
+  .answer { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+  .answer-head { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); margin-bottom: 8px; }
+  .badge { font-size: 0.72rem; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--blue-soft); color: var(--blue); }
+  .badge.refusal { background: var(--red-soft); color: var(--red); }
+  .badge.none { background: #eceff3; color: var(--muted); }
+  .answer-text { line-height: 1.55; white-space: pre-wrap; }
+
+  .sources-title { font-size: 0.72rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin: 14px 0 6px; }
+  .source { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; padding: 10px 12px; margin-bottom: 8px; background: #fbfcfd; }
+  .source.old { border-left-color: var(--red); background: var(--red-soft); }
+  .source-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; }
+  .num { width: 22px; height: 22px; border-radius: 50%; background: var(--navy); color: #fff; font-size: 0.75rem; display: flex; align-items: center; justify-content: center; }
+  .code { font-family: ui-monospace, Consolas, monospace; font-size: 0.8rem; font-weight: 700; background: var(--blue-soft); color: var(--navy); padding: 2px 8px; border-radius: 6px; }
+  .chip { font-size: 0.75rem; padding: 2px 8px; border-radius: 999px; background: #eceff3; color: var(--muted); }
+  .chip.old { background: var(--red); color: #fff; font-weight: 600; }
+  .doc-title { font-size: 0.85rem; color: var(--muted); }
+  .source-text { font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; max-height: 8.5em; overflow: hidden; }
+  .source.open .source-text { max-height: none; }
+  .more { margin-top: 6px; background: none; border: 0; color: var(--blue); font-size: 0.8rem; cursor: pointer; padding: 0; }
+
+
+  /* ---------- Tech stack ---------- */
+  .eyebrow { display: inline-block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; background: #3b82c4; color: #fff; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+  .stack { margin-top: 20px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+  .stack h2 { font-size: 1rem; margin: 0 0 4px; }
+  .stack p { margin: 0 0 12px; font-size: 0.88rem; color: var(--muted); line-height: 1.45; }
+  .stack-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .stack-box { border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: #fbfcfd; }
+  .stack-box h3 { font-size: 0.85rem; margin: 0 0 8px; color: var(--navy); }
+  .tag { display: inline-block; font-size: 0.78rem; padding: 3px 9px; margin: 0 5px 5px 0; border-radius: 6px; background: var(--blue-soft); color: var(--navy); }
+  .flow { font-size: 0.82rem; color: var(--muted); margin-top: 10px; line-height: 1.6; }
+  .flow b { color: var(--navy); }
+  .gh { display: inline-block; margin-top: 12px; padding: 8px 14px; border-radius: 8px; background: var(--navy); color: #fff; text-decoration: none; font-size: 0.85rem; font-weight: 600; }
+  .gh:hover { background: var(--navy-2); }
+
+  .typing { color: var(--muted); font-size: 0.9rem; }
+
+  footer { max-width: 860px; margin: 0 auto; padding: 0 16px 30px; font-size: 0.8rem; color: var(--muted); }
+  footer a { color: var(--blue); }
+
+  @media (max-width: 560px) {
+    .stack-cols { grid-template-columns: 1fr; }
+    form { flex-direction: column; }
+    .send { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 10 12 4l9 6"/><path d="M5 10v8M9.5 10v8M14.5 10v8M19 10v8"/><path d="M3 20h18"/>
+        </svg>
+      </div>
+      <div>
+        <span class="eyebrow">RAG Application</span>
+        <h1>Nordhavn Bank Policy Assistant</h1>
+        <p class="tagline">Internal tool for advisers: find what the policy says, with the source.</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill">Retrieval-Augmented Generation (RAG)</span>
+      <span class="pill">25 policy documents</span>
+      <span class="pill">Document, version and page on every answer</span>
+      <span class="pill">Evidence only, never a decision</span>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="notice">
+    Nordhavn Bank A/S and all documents are <b>fictional</b>. This online demo uses keyword search.
+    The full version (embeddings, vector database and a local LLM) runs on a PC and is on
+    <a href="https://github.com/varsha84/banking-policy-rag-assistant" target="_blank" rel="noopener">GitHub</a>.
+  </div>
+
+  <div class="ask-card">
+    <form id="form">
+      <input id="question" maxlength="300" placeholder="Ask about a banking policy..." autocomplete="off">
+      <button class="send" id="send" type="submit">Ask</button>
+    </form>
+
+    <div class="group-title">Onboarding and KYC</div>
+    <div class="chips">
+      <button>What documents are required to open a business account for an ApS?</button>
+      <button>What extra documents does a foreign company need?</button>
+    </div>
+
+    <div class="group-title">Compliance and conduct</div>
+    <div class="chips">
+      <button>What do I do with a confirmed sanctions hit?</button>
+      <button>What is the gift limit for employees?</button>
+    </div>
+
+    <div class="group-title">Versions and limits</div>
+    <div class="chips">
+      <button>What changed between v1.0 and v2.0 of the account opening procedure?</button>
+      <button>Can you approve this customer for me?</button>
+    </div>
+  </div>
+
+  <div id="thread">
+    <div class="answer" id="placeholder">
+      <div class="answer-head"><span class="badge">Policy evidence</span></div>
+      <div class="answer-text">Choose an example question or type your own. The matching policy passages will appear here, with document, version and page.</div>
+    </div>
+  </div>
+
+  <div class="stack">
+    <h2>How this RAG application is built</h2>
+    <p>RAG (Retrieval-Augmented Generation) means the assistant first <b>retrieves</b> the right policy passages, then shows (or writes an answer from) only that text. It does not answer from memory.</p>
+    <div class="stack-cols">
+      <div class="stack-box">
+        <h3>Full version (runs locally, see GitHub)</h3>
+        <span class="tag">Python</span><span class="tag">LangChain</span><span class="tag">Ollama (local LLM)</span>
+        <span class="tag">Hugging Face embeddings</span><span class="tag">Chroma vector DB</span><span class="tag">Streamlit</span>
+      </div>
+      <div class="stack-box">
+        <h3>This online demo</h3>
+        <span class="tag">Python</span><span class="tag">BM25 keyword search</span><span class="tag">Vercel (serverless)</span>
+        <span class="tag">HTML and JavaScript</span>
+      </div>
+    </div>
+    <div class="flow"><b>Flow:</b> policy PDFs &rarr; split into passages &rarr; search &rarr; best 3 passages &rarr; answer with document, version and page</div>
+    <a class="gh" href="https://github.com/varsha84/banking-policy-rag-assistant" target="_blank" rel="noopener">View code and local setup on GitHub</a>
+  </div>
+</main>
+
+<footer>
+  Built by Varsha as a portfolio project. Answers show policy text for the employee to read. They are not advice and never approve a customer.
+</footer>
+
+<script>
+  const form = document.getElementById("form");
+  const input = document.getElementById("question");
+  const sendButton = document.getElementById("send");
+  const thread = document.getElementById("thread");
+
+  // Small helper: make an element with a class and some text
+  function make(tag, className, text) {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  }
+
+  function addQuestion(text) {
+    const placeholder = document.getElementById("placeholder");
+    if (placeholder) placeholder.remove();
+    const row = make("div", "question");
+    row.appendChild(make("div", "", text));
+    thread.appendChild(row);
+  }
+
+  function modeLabel(mode) {
+    if (mode === "model") return "Written from the policy extracts";
+    if (mode === "refusal") return "Not allowed";
+    if (mode === "none") return "No match";
+    return "Policy evidence";
+  }
+
+  function addSource(parent, s) {
+    const old = s.status === "superseded";
+    const card = make("div", "source" + (old ? " old" : ""));
+
+    const head = make("div", "source-head");
+    head.appendChild(make("span", "num", s.number));
+    head.appendChild(make("span", "code", s.doc_id));
+    head.appendChild(make("span", "chip", "v" + s.version));
+    head.appendChild(make("span", "chip", "page " + s.page));
+    if (old) head.appendChild(make("span", "chip old", "SUPERSEDED"));
+    head.appendChild(make("span", "doc-title", s.title));
+    card.appendChild(head);
+
+    card.appendChild(make("div", "source-text", s.text));
+
+    // Long passages are cut short, with a button to show all
+    if (s.text.length > 380) {
+      const more = make("button", "more", "Show full passage");
+      more.addEventListener("click", function () {
+        card.classList.toggle("open");
+        more.textContent = card.classList.contains("open") ? "Show less" : "Show full passage";
+      });
+      card.appendChild(more);
+    }
+    parent.appendChild(card);
+  }
+
+  function addAnswer(data) {
+    const box = make("div", "answer");
+
+    const head = make("div", "answer-head");
+    head.appendChild(make("span", "badge " + data.mode, modeLabel(data.mode)));
+    box.appendChild(head);
+
+    box.appendChild(make("div", "answer-text", data.answer));
+
+    if (data.sources.length > 0) {
+      box.appendChild(make("div", "sources-title", "Sources"));
+      data.sources.forEach(function (s) { addSource(box, s); });
+    }
+    thread.appendChild(box);
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function ask(question) {
+    addQuestion(question);
+    const waiting = make("div", "answer typing", "Searching the policies...");
+    thread.appendChild(waiting);
+    sendButton.disabled = true;
+    input.value = "";
+
+    try {
+      const response = await fetch("/api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question: question })
+      });
+      const data = await response.json();
+      thread.removeChild(waiting);
+      addAnswer(data);
+    } catch (error) {
+      waiting.textContent = "Something went wrong. Please try again in a moment.";
+    }
+    sendButton.disabled = false;
+  }
+
+  form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    if (input.value.trim() !== "") ask(input.value.trim());
+  });
+
+  document.querySelectorAll(".chips button").forEach(function (button) {
+    button.addEventListener("click", function () {
+      ask(button.textContent);
+    });
+  });
+</script>
+</body>
+</html>

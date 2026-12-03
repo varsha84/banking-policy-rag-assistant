@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/ask.py": {
+      "maxDuration": 30,
+      "includeFiles": "data/**"
+    }
+  }
+}
